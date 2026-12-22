@@ -37,7 +37,7 @@
               placeholder="Select a location...",
               value=(jam.location && jam.location.name ? jam.location.name : "")
             )
-            button.btn.btn-primary(type="button")#clearJamLocationButton
+            button.btn.btn-primary(type="button" tabindex="-1")#clearJamLocationButton
               i.bi.bi-x-circle
         .col-5
           h5 Band
@@ -49,7 +49,7 @@
               placeholder="Select a band...",
               value=(jam.band && jam.band.name ? jam.band.name : "")
             )
-            button.btn.btn-primary(type="button")#clearJamBandButton
+            button.btn.btn-primary(type="button" tabindex="-1")#clearJamBandButton
               i.bi.bi-x-circle
         .col-2
           h5.d-none.d-md-block Private
@@ -74,11 +74,17 @@
       .row-flex
         h5 Musicians
         #musicianHolder
+      .row-flex 
+        h5.mt-2 Add new Musicians
+        #musicianControl
   .card.border-secondary
     .card-body.container-flex
       .row-flex
         h5 Staff
         #staffHolder
+      .row-flex 
+        h5.mt-2 Add new Staff
+        #staffControl
   .card.border-secondary
     .card-body.container-flex
       .row-flex

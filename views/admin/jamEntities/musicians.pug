@@ -16,28 +16,6 @@ if (jam.musicians && jam.musicians.length > 0)
           a(href=`javascript:removeEntireMusician(${musician.id})`)
             i.bi.bi-person-dash
 else
-  em No musicians.
-.row.mt-3
-  .col
-    h5 Add Another Musician
-    .row
-      .col
-        p Name:
-        .input-group
-          input#addmusician.form-control(
-            name="addmusician", 
-            autocomplete="off", 
-            placeholder="Select a musician..."
-          )
-          button.btn.btn-primary(type="button")#clearMusicianButton
-            i.bi.bi-x-circle
-      .col
-        p Instrument:
-        .input-group
-          input#addinstrument.form-control(
-            name="addinstrument", 
-            autocomplete="off", 
-            placeholder="Select an instrument..."
-          )
-          button.btn.btn-primary(type="button")#clearInstrumentButton
-            i.bi.bi-x-circle
+  .list-group
+    .list-group-item
+      em No musicians.

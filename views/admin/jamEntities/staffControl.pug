@@ -1,0 +1,22 @@
+.row#staffControl
+  .row
+    .col
+      p Name:
+      .input-group
+        input#addstaff.form-control(
+          name="addstaff", 
+          autocomplete="off", 
+          placeholder="Select a staff member..."
+        )
+        button.btn.btn-primary(type="button" tabindex="-1")#clearStaffButton
+          i.bi.bi-x-circle
+    .col
+      p Role:
+      .input-group
+        input#addrole.form-control(
+          name="addrole", 
+          autocomplete="off", 
+          placeholder="Select a role..."
+        )
+        button.btn.btn-primary(type="button" tabindex="-1")#clearRoleButton
+          i.bi.bi-x-circle

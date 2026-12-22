@@ -16,28 +16,6 @@ if (jam.staff && jam.staff.length > 0)
           a(href=`javascript:removeEntireStaff(${staff.id})`)
             i.bi.bi-person-dash
 else
-  em No staff.
-.row.mt-3
-  .col
-    h5 Add New Staff
-    .row
-      .col
-        p Name:
-        .input-group
-          input#addstaff.form-control(
-            name="addstaff", 
-            autocomplete="off", 
-            placeholder="Select a staff member..."
-          )
-          button.btn.btn-primary(type="button")#clearStaffButton
-            i.bi.bi-x-circle
-      .col
-        p Role:
-        .input-group
-          input#addrole.form-control(
-            name="addrole", 
-            autocomplete="off", 
-            placeholder="Select a role..."
-          )
-          button.btn.btn-primary(type="button")#clearRoleButton
-            i.bi.bi-x-circle
+  .list-group
+    .list-group-item
+      em No staff.

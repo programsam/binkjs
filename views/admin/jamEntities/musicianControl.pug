@@ -1,0 +1,22 @@
+.row#musicianControl
+  .row
+    .col
+      p Name:
+      .input-group
+        input#addmusician.form-control(
+          name="addmusician", 
+          autocomplete="off", 
+          placeholder="Select a musician..."
+        )
+        button.btn.btn-primary(type="button" tabindex="-1")#clearMusicianButton
+          i.bi.bi-x-circle
+    .col
+      p Instrument:
+      .input-group
+        input#addinstrument.form-control(
+          name="addinstrument", 
+          autocomplete="off", 
+          placeholder="Select an instrument..."
+        )
+        button.btn.btn-primary(type="button" tabindex="-1")#clearInstrumentButton
+          i.bi.bi-x-circle

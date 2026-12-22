@@ -1308,150 +1308,166 @@ function deletePic(picId) {
 	});
 }
 
-function reloadMusicians(id, focus) {
+function showEditMusicians(id) {
+  refreshMusicians(id, musicianControl);
+}
+
+function refreshMusicians(id, cb) {
   $.get(`/views/admin/jam/${id}/edit/musicians`, function(musicianView) {
-    $('#musicianHolder').html(musicianView)
+    $('#musicianHolder').html(musicianView);
+    if (cb) {
+      musicianControl();
+    }
+  })
+}
 
+function musicianControl() {
+  $.get(`/views/admin/jam/edit/musicianControl`, function(musicianControl) {
+    $('#musicianControl').html(musicianControl);
     var musicianSelectorAutocomplete = new TomSelect('#addmusician', {
-      valueField: 'value',
-      labelField: 'label',
-      searchField: 'label',
-      maxItems: 1,
-      hideSelected: false,
-      create: true,
-      load: function(query, cb) {
-          $.get(`/api/entity/search/musicians?q=${encodeURIComponent(query)}`).done(function(response) {
-            cb(response);
-        });
-      }
-    });
+        valueField: 'value',
+        labelField: 'label',
+        searchField: 'label',
+        maxItems: 1,
+        hideSelected: false,
+        create: true,
+        load: function(query, cb) {
+            $.get(`/api/entity/search/musicians?q=${encodeURIComponent(query)}`).done(function(response) {
+              cb(response);
+          });
+        }
+      });
 
-    musicianSelectorAutocomplete.on("focus", function() {
-      this.clear(true);
-    })
+      musicianSelectorAutocomplete.on("focus", function() {
+        this.clear(true);
+      })
 
-    musicianSelectorAutocomplete.on("change", function(value) {
-      this.blur();
-    })
+      musicianSelectorAutocomplete.on("change", function(value) {
+        this.blur();
+      })
 
-    musicianSelectorAutocomplete.on("option_add", function(value) {
-      addNewMusician(value);
-    })
+      musicianSelectorAutocomplete.on("option_add", function(value) {
+        addNewMusician(value);
+      })
 
-    $('#clearMusicianButton').on('click', function() {
-      musicianSelectorAutocomplete.clear(true);
-    }) //clearMusicianLocationButton callback end
+      $('#clearMusicianButton').on('click', function() {
+        musicianSelectorAutocomplete.clear(true);
+      }) //clearMusicianLocationButton callback end
 
-    var instrumentSelectorAutocomplete = new TomSelect('#addinstrument', {
-      valueField: 'value',
-      labelField: 'label',
-      searchField: 'label',
-      maxItems: 1,
-      hideSelected: false,
-      create: true,
-      load: function(query, cb) {
-          $.get(`/api/entity/search/instruments?q=${encodeURIComponent(query)}`).done(function(response) {
-            cb(response);
-        });
-      }
-    });
+      var instrumentSelectorAutocomplete = new TomSelect('#addinstrument', {
+        valueField: 'value',
+        labelField: 'label',
+        searchField: 'label',
+        maxItems: 1,
+        hideSelected: false,
+        create: true,
+        load: function(query, cb) {
+            $.get(`/api/entity/search/instruments?q=${encodeURIComponent(query)}`).done(function(response) {
+              cb(response);
+          });
+        }
+      });
 
-    instrumentSelectorAutocomplete.on("focus", function() {
-      this.clear(true);
-    })
+      instrumentSelectorAutocomplete.on("focus", function() {
+        this.clear(true);
+      })
 
-    instrumentSelectorAutocomplete.on("change", function(value) {
-      this.blur();
-      if (Number.isInteger(Number(value))) {
-        checkAddMusicianForm();
-      }
-    })
+      instrumentSelectorAutocomplete.on("change", function(value) {
+        if (Number.isInteger(Number(value))) {
+          var that = this;
+          checkAddMusicianForm(that);
+        }
+      })
 
-    instrumentSelectorAutocomplete.on("option_add", function(value) {
-      addNewInstrument(value);
-    })
+      instrumentSelectorAutocomplete.on("option_add", function(value) {
+        addNewInstrument(value);
+      })
 
-    $('#clearInstrumentButton').on('click', function() {
-      instrumentSelectorAutocomplete.clear(true);
-    }) //clearInstrumentButton clicked callback end
-  }) //end load musician view callback
-} //end reloadMusicians
+      $('#clearInstrumentButton').on('click', function() {
+        instrumentSelectorAutocomplete.clear(true);
+      }) //clearInstrumentButton clicked callback end
+    })//musician control callback
+}
 
-function reloadStaff(id, focus) {
+function showEditStaff(id) {
+  refreshStaff(id, staffControl);
+}
+
+function refreshStaff(id, cb) {
   $.get(`/views/admin/jam/${id}/edit/staff`, function(staffView) {
-    $('#staffHolder').html(staffView)
+    $('#staffHolder').html(staffView);
+    if (cb) {
+      staffControl();
+    }
+  })
+}
 
+function staffControl() {
+  $.get(`/views/admin/jam/edit/staffControl`, function(staffControl) {
+    $('#staffControl').html(staffControl);
     var staffSelectorAutocomplete = new TomSelect('#addstaff', {
-      valueField: 'value',
-      labelField: 'label',
-      searchField: 'label',
-      maxItems: 1,
-      hideSelected: false,
-      create: true,
-      load: function(query, cb) {
-          $.get(`/api/entity/search/staff?q=${encodeURIComponent(query)}`).done(function(response) {
-            cb(response);
+        valueField: 'value',
+        labelField: 'label',
+        searchField: 'label',
+        maxItems: 1,
+        hideSelected: false,
+        create: true,
+        load: function(query, cb) {
+            $.get(`/api/entity/search/staff?q=${encodeURIComponent(query)}`).done(function(response) {
+              cb(response);
           });
-      }
-    });
+        }
+      });
 
-    staffSelectorAutocomplete.on("focus", function() {
-      this.clear(true);
-    })
+      staffSelectorAutocomplete.on("focus", function() {
+        this.clear(true);
+      })
 
-    staffSelectorAutocomplete.on("change", function(value) {
-      this.blur();
-      if (Number.isInteger(Number(value))) {
-        console.log(`Staff selected: ${value}`)
-      }
-    })
+      staffSelectorAutocomplete.on("change", function(value) {
+        this.blur();
+      })
 
-    staffSelectorAutocomplete.on("option_add", function(value) {
-      addNewStaff(value);
-    })
+      staffSelectorAutocomplete.on("option_add", function(value) {
+        addNewStaff(value);
+      })
 
-    $('#clearStaffnButton').on('click', function() {
-      staffSelectorAutocomplete.clear(true);
-    }) //clearMusicianLocationButton callback end
+      $('#clearStaffButton').on('click', function() {
+        staffSelectorAutocomplete.clear(true);
+      }) //clearStaffLocationButton callback end
 
-    var roleSelectorAutocomplete = new TomSelect('#addrole', {
-      valueField: 'value',
-      labelField: 'label',
-      searchField: 'label',
-      maxItems: 1,
-      hideSelected: false,
-      create: true,
-      load: function(query, cb) {
-          $.get(`/api/entity/search/roles?q=${encodeURIComponent(query)}`).done(function(response) {
-            cb(response);
+      var roleSelectorAutocomplete = new TomSelect('#addrole', {
+        valueField: 'value',
+        labelField: 'label',
+        searchField: 'label',
+        maxItems: 1,
+        hideSelected: false,
+        create: true,
+        load: function(query, cb) {
+            $.get(`/api/entity/search/roles?q=${encodeURIComponent(query)}`).done(function(response) {
+              cb(response);
           });
-      }
-    });
+        }
+      });
 
-    roleSelectorAutocomplete.on("focus", function() {
-      this.clear(true);
-    })
+      roleSelectorAutocomplete.on("focus", function() {
+        this.clear(true);
+      })
 
-    roleSelectorAutocomplete.on("clear", function() {
-      console.log(`Role selector cleared`);
-    })
+      roleSelectorAutocomplete.on("change", function(value) {
+        if (Number.isInteger(Number(value))) {
+          var that = this;
+          checkAddStaffForm(that);
+        }
+      })
 
-    roleSelectorAutocomplete.on("change", function(value) {
-      this.blur();
-      if (Number.isInteger(Number(value))) {
-        console.log(`Role selected: ${value}`)
-        checkAddStaffForm();
-      }
-    })
+      roleSelectorAutocomplete.on("option_add", function(value) {
+        addNewRole(value);
+      })
 
-    roleSelectorAutocomplete.on("option_add", function(value) {
-      addNewRole(value);
-    })
-
-    $('#clearStaffButton').on('click', function() {
-      roleSelectorAutocomplete.clear(true);
-    }) //clearStaffButton clicked callback end
-  }) //reload staff callback end
+      $('#clearRoleButton').on('click', function() {
+        roleSelectorAutocomplete.clear(true);
+      }) //clearInstrumentButton clicked callback end
+    })//musician control callback
 }
 
 function editJamScriptsLoaded() {
@@ -1517,8 +1533,8 @@ function editJam(id) {
             binkAlert(`Incorrect Date`, `Please select a valid date for the jam`);
           }
         });
-        reloadMusicians(id);
-        reloadStaff(id);
+        showEditMusicians(id);
+        showEditStaff(id);
         reloadTracksSection(id);
         reloadPicsSection(id);
         reloadVidsSection(id);
@@ -1874,7 +1890,7 @@ function removeStaffRole(staffid, roleid) {
 		method : "DELETE",
 		url : `/admin/jam/${id}/staff/${staffid}/roles/${roleid}`,
     success: function(msg) {
-      reloadStaff(id);
+      refreshStaff(id);
     }
 	});
 }
@@ -1885,21 +1901,21 @@ function removeEntireStaff(staffid) {
     method : "DELETE",
     url : `/admin/jam/${id}/staff/${staffid}/all`,
     success: function(msg) {
-      reloadStaff(id);
+      refreshStaff(id);
     }
   });
 }
 
-function checkAddStaffForm() {
+function checkAddStaffForm(that) {
   var staffid = $('[name="addstaff"]').val();
   var roleid = $('[name="addrole"]').val();
   if (staffid > 0 && roleid > 0) {
     var id = $('#jam').data('id');
-    addStaffToJam(id, staffid, roleid);
+    addStaffToJam(id, staffid, roleid, that);
   }
 }
 
-function addStaffToJam(jamid, staffid, roleid) {
+function addStaffToJam(jamid, staffid, roleid, that) {
   var toSend = {
     staffid: staffid,
     roleid: roleid
@@ -1912,7 +1928,9 @@ function addStaffToJam(jamid, staffid, roleid) {
     json: true,
     data: JSON.stringify(toSend),
     success: function(msg) {
-      reloadStaff(jamid, true);
+      refreshStaff(jamid);
+      that.clear();
+      that.focus();
     }
   });
 }
@@ -1943,7 +1961,7 @@ function addNewRole(item) {
     var jamid = $('#jam').data('id');
     createEntity("roles", item, function(reply) {
       if (staffid) {
-        addStaffToJam(jamid, staffid, reply.id);
+        addStaffToJam(jamid, staffid, reply.id, $('#addrole')[0].tomselect);
       } else {
         var control = $('#addrole')[0].tomselect;
         control.addOption({
@@ -1963,7 +1981,7 @@ function removeMusicianInstrument(musicianid, instrumentid) {
 		method : "DELETE",
 		url : `/admin/jam/${id}/musicians/${musicianid}/instruments/${instrumentid}`,
     success: function(msg) {
-      reloadMusicians(id);
+      refreshMusicians(id);
     }
 	});
 }
@@ -1974,21 +1992,21 @@ function removeEntireMusician(musicianid) {
     method : "DELETE",
     url : `/admin/jam/${id}/musicians/${musicianid}/all`,
     success: function(msg) {
-      reloadMusicians(id);
+      refreshMusicians(id);
     }
   });
 }
 
-function checkAddMusicianForm() {
+function checkAddMusicianForm(that) {
   var musicianid = $('[name="addmusician"]').val();
   var instrumentid = $('[name="addinstrument"]').val();
   if (musicianid > 0 && instrumentid > 0) {
     var id = $('#jam').data('id');
-    addMusicianToJam(id, musicianid, instrumentid);
+    addMusicianToJam(id, musicianid, instrumentid, that);
   }
 }
 
-function addMusicianToJam(jamid, musicianid, instrumentid) {
+function addMusicianToJam(jamid, musicianid, instrumentid, that) {
   var toSend = {
     musicianid: musicianid,
     instrumentid: instrumentid
@@ -2001,7 +2019,9 @@ function addMusicianToJam(jamid, musicianid, instrumentid) {
     json: true,
     data: JSON.stringify(toSend),
     success: function(msg) {
-      reloadMusicians(jamid, true);
+      refreshMusicians(jamid);
+      that.clear();
+      that.focus();
     }
   });
 }
@@ -2032,7 +2052,7 @@ function addNewInstrument(item) {
     var jamid = $('#jam').data('id');
     createEntity("instruments", item, function(reply) {
       if (musicianid) {
-        addMusicianToJam(jamid, musicianid, reply.id);
+        addMusicianToJam(jamid, musicianid, reply.id, $('#addinstrument')[0].tomselect);
       } else {
         var control = $('#addinstrument')[0].tomselect;
         control.addOption({
