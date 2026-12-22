@@ -746,11 +746,11 @@ function loadEntity(type, id) {
 function binkAlert(title, alert) {
 	$("#binkAlertText").html(alert)
 	$("#binkAlertTitle").html(title)
-  $('#binkAlertModal').on('bs-hide');
 	$('#binkAlertModal').on('hide.bs.modal', function(e) {
     $('#binkAlertCloseButton').blur();
     $('#binkAlertSecondaryButton').blur();
   })
+  $('#binkAlertModal').modal('show');
 }
 
 function loadRecentJams() {
@@ -921,11 +921,11 @@ function actuallyDeleteJam(id) {
 		url : `/admin/jam/${id}`,
 		contentType : "application/json"
 	}).done(function(msg) {
-      binkAlert(`Deleted`, `Successfully deleted jam ${id}!`);
-        $('#binkAlertModal').on('hide.bs.modal', function(e) {
-          loadRecentJams();
-        })
+    binkAlert(`Deleted`, `Successfully deleted jam ${id}!`);
+    $('#binkAlertModal').on('hide.bs.modal', function(e) {
+      loadRecentJams();
     })
+  })
 }
 
 
