@@ -71,7 +71,7 @@ app.use(helmet({
 			"style-src": ["'self'", "cdnjs.cloudflare.com", "maps.googleapis.com", "fonts.googleapis.com", "cdn.jsdelivr.net", "'unsafe-inline'"],
 			"font-src": ["'self'", "fonts.gstatic.com", "cdnjs.cloudflare.com", "cdn.jsdelivr.net"],
 			"img-src": ["'self'", "maps.gstatic.com", "maps.googleapis.com", "data:", "s3.amazonaws.com", "'unsafe-inline'"],
-			"connect-src": ["'self'", "cdnjs.cloudflare.com", "maps.googleapis.com", "cdn.jsdelivr.net", "unpkg.com"],
+			"connect-src": ["'self'", "cdnjs.cloudflare.com", "maps.googleapis.com", "cdn.jsdelivr.net", "unpkg.com", "places.googleapis.com"],
 			"media-src": ["s3.amazonaws.com"],
 			"script-src-attr": ["'unsafe-inline'"]
 		}

@@ -1,4 +1,4 @@
-#entity(data-id=id data-lat=lat data-lon=lon)
+#entity(data-id=id data-lat=lat data-lon=lon data-address=address)
 .card.border-primary.m-1
   .card-header
     .row
@@ -33,16 +33,16 @@
         .row
           .col
             h5 Name
-              input.form-control#entityName(type='text' value=name)
+            input.form-control#entityName(type='text' value=name)
           .col
             h5 Link
-              input.form-control#entityLink(type='text' value=link)
+            input.form-control#entityLink(type='text' value=link)
     .card.border-secondary.mt-1
       .card-body
         .row
           .col
             h5 Address
-              input.form-control#entityAddress(type='text' value=address)
+              #entityAddressHolder
     .card.border-secondary.mt-1
       .card-body
         p

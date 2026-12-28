@@ -637,30 +637,47 @@ function editEntity(type, id, options) {
       loadScripts(['googleMaps'], itemMapScriptsLoaded, function() {
         //maps are loaded; now we want an autocomplete search box
         //for the address. we start out with search boundaries
-        var defaultBounds = new google.maps.LatLngBounds(
-          new google.maps.LatLng(-33.8902, 151.1759),
-          new google.maps.LatLng(-33.8474, 151.2631)
-        );
-      
-        //and now we initialize the search box.
-        var searchBox = new google.maps.places.SearchBox($('#entityAddress')[0], {
-          bounds: defaultBounds
+        var placeAutocomplete = new google.maps.places.PlaceAutocompleteElement({
+          locationBias: {
+            west: 151.1759,
+            south: -33.8902,
+            east: 151.2631,
+            north: -33.8474
+          }
         });
 
-        searchBox.addListener("places_changed", function() {
-          //they only return one place, so we will just use it.
-          const selectedPlace = searchBox.getPlaces()[0];
-          $('#entityAddress').val(selectedPlace.formatted_address);
-          var lat = selectedPlace.geometry.location.lat();
-          var lon = selectedPlace.geometry.location.lng();
-          $('#entity').data('lat', lat);
-          $('#entity').data('lon', lon);
-          var location = {
-            lat: lat,
-            lon: lon
-          }
-          mapLocation(location);
-          updateEntity(type, id);
+      
+        //and now we initialize the search box.
+        $('#entityAddressHolder').empty().append(placeAutocomplete);
+
+        //when there's already a mapped location, put the address
+        //for that location in as a placeholder
+        placeAutocomplete.placeholder = $('#entity').data('address');
+
+        //this is the function that runs when they select a place
+        placeAutocomplete.addEventListener("gmp-select", function(event) {
+          var place = event.placePrediction.toPlace();
+          place.fetchFields({
+            fields: ['formattedAddress', 'location']
+          }).then(function() {
+            //grab all the things out of it we need
+            var data = place.toJSON();
+            var lat = data.location.lat;
+            var lon = data.location.lng;
+            var address = data.formattedAddress;
+
+            //put them into the "entity", which is a div we use
+            //for communicating between jQuery and Pug
+            $('#entity').data('address', address);
+            $('#entity').data('lat', lat);
+            $('#entity').data('lon', lon);
+
+            //map the new location
+            mapLocation({ lat: lat, lon: lon });
+
+            //call the generic update entity function
+            updateEntity(type, id);
+          });
         })
         
         if ($('#entity').data('lat') && $('#entity').data('lon')) {
@@ -685,7 +702,7 @@ function updateEntity(type, id) {
     id: id,
     name: $('#entityName').val(),
     link: $('#entityLink').val(),
-    address: $('#entityAddress').val(),
+    address: $('#entity').data('address'),
     lat: $('#entity').data('lat'),
     lon: $('#entity').data('lon')
   };
