@@ -8,23 +8,23 @@ if (jams.length > 0)
           .col
             if (jam.private)
               i.bi.bi-key.m-1.float-end
-            a(href='javascript:' data-id=jam.id).viewJamButton.ms-2.float-end
+            a(href=`#jams-${jam.id}`).viewJamButton.ms-2.float-end
               i.bi.bi-search
             if (admin)
-              a(href='javascript:' data-id=jam.id).editJamButton.ms-2.float-end
+              a(href=`#edit-jam-${jam.id}`).editJamButton.ms-2.float-end
                 i.bi.bi-pencil-square
               a(href='javascript:' data-id=jam.id).deleteJamButton.ms-2.float-end
                 i.bi.bi-trash
         h6.card-subtitle.mb-2.text-muted
           if (jam.band && jam.location)
-            a(href=`javascript:loadEntity('bands', ${jam.band.id});`) #{jam.band.name} 
+            a(href=`#bands-${jam.band.id}`) #{jam.band.name} 
             | &nbsp;at&nbsp;
-            a(href=`javascript:loadEntity('locations', ${jam.location.id});`) #{jam.location.name}        
+            a(href=`#locations-${jam.location.id}`) #{jam.location.name}        
           else if jam.band
-            a(href=`javascript:loadEntity('bands', ${jam.band.id});`) #{jam.band.name}
+            a(href=`#bands-${jam.band.id}`) #{jam.band.name}
           else if jam.location
             | At&nbsp;
-            a(href=`javascript:loadEntity('locations', ${jam.location.id});`) #{jam.location.name}
+            a(href=`#locations-${jam.location.id}`) #{jam.location.name}
       .card-body
         p.card-text 
           if (typeof jam.defpic !== "undefined" && jam.defpic !== null && typeof jam.defpic.path !== "undefined" && jam.defpic.path !== null)

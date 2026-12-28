@@ -1,4 +1,5 @@
 var currentHowl, currentTimer, infowindow;
+var isNavigatingFromHistory = false;
 
 $.ajaxSetup({
   cache: true
@@ -12,50 +13,24 @@ $( document ).ajaxError(function(event, request, settings, thrownError) {
   }
 });
 
+$(document).on("click", "a[href^='#']", function (e) {
+  var href = $(this).attr("href");
+  if (!href || href === "#") return;
+  e.preventDefault();
+  navigate(href);
+});
+
+$(window).on("popstate", function () {
+  if (isNavigatingFromHistory) return;
+  loadFromHash({ fromPopstate: true });
+});
 
 $(document).ready(function() {
-	$("a#recentButton").click(loadRecentJams)
-	$("a#browseButton").click(loadBrowse)
-	$("a#historyButton").click(loadHistoricJams)
-	$("a#mapButton").click(loadMap)
   $("#playButton").click(playHowl);
   $("#stopButton").click(stopHowl);
   $("#pauseButton").click(pauseHowl);
-  $('#playlistButton').click(showPlaylist);
   $("#nextButton").click(nextHowl);
   $("#prevButton").click(previousHowl);
-
-	if (location.hash == "#browse") {
-		loadBrowse();
-	} else if (location.hash == "#history") {
-		loadHistoricJams();
-  } else if (location.hash == "#manage") {
-		loadManage();
-	} else if (location.hash == "#map") {
-		loadMap();
-	} else if (location.hash == "#playlist") {
-		showPlaylist();
-	} else if (location.hash.indexOf("#jams-") == 0) {
-		var jamid = location.hash.split("-")[1];
-		loadJam(jamid);
-  } else if (location.hash.indexOf("#edit-") == 0) {
-		var jamid = location.hash.split("-")[1];
-		editJam(jamid);
-  } else if (location.hash.indexOf("#musicians-") == 0) {
-    var musicianId = location.hash.split("-")[1];
-    loadEntity("musicians", musicianId);
-  } else if (location.hash.indexOf("#locations-") == 0) {
-    var locationId = location.hash.split("-")[1];
-    loadEntity("locations", locationId);
-  } else if (location.hash.indexOf("#bands-") == 0) {
-    var bandId = location.hash.split("-")[1];
-    loadEntity("bands", bandId);
-  } else if (location.hash.indexOf("#staff-") == 0) {
-    var staffId = location.hash.split("-")[1];
-    loadEntity("staff", staffId);
-  } else {
-		loadRecentJams();
-	}
 
 	$("#logoutButton").click(logout);
 	$("#loginButton").click(login);
@@ -63,6 +38,12 @@ $(document).ready(function() {
 		$('#password').val('');
 		$('#adminModal').modal('show');
 	})
+
+  if (location.hash && location.hash !== "#") {
+    history.replaceState({ hash: location.hash }, "", location.hash);
+  }
+
+  loadFromHash({ initial: true });
 
   $.get("/admin/loggedin").done(function(data) {
 		if (data.admin) {
@@ -73,6 +54,72 @@ $(document).ready(function() {
 		}
   })
 }) //document.ready
+
+function setHashQuietly(hash) {
+  var target = hash && hash.charAt(0) === "#" ? hash : "#" + (hash || "");
+  if (location.hash === target) return;
+
+  isNavigatingFromHistory = true;
+  if (typeof history.replaceState === "function") {
+    history.replaceState({ hash: target }, "", target);
+  } else {
+    location.hash = target;
+  }
+  setTimeout(function () {
+    isNavigatingFromHistory = false;
+  }, 0);
+}
+
+function navigate(hash, state) {
+  var target = hash && hash.charAt(0) === "#" ? hash : "#" + (hash || "");
+  if (location.hash !== target) {
+    history.pushState(state || { hash: target }, "", target);
+  }
+  loadFromHash({ fromNavigate: true });
+}
+
+function loadFromHash(options) {
+  var opts = options || {};
+  var hash = location.hash || "";
+
+  if (hash == "#browse") {
+    loadBrowse({ skipHash: true });
+  } else if (hash == "#history") {
+    loadHistoricJams({ skipHash: true });
+  } else if (hash == "#manage") {
+    loadManage({ skipHash: true });
+  } else if (hash == "#map") {
+    loadMap({ skipHash: true });
+  } else if (hash == "#playlist") {
+    showPlaylist({ skipHash: true });
+  } else if (hash.indexOf("#jams-") == 0) {
+    loadJam(hash.slice("#jams-".length), { skipHash: true });
+  } else if (hash.indexOf("#edit-jam-") == 0) {
+    editJam(hash.slice("#edit-jam-".length), { skipHash: true });
+  } else if (hash.indexOf("#edit-locations-") == 0) {
+    editEntity("locations", hash.slice("#edit-locations-".length), { skipHash: true });
+  } else if (hash.indexOf("#edit-bands-") == 0) {
+    editEntity("bands", hash.slice("#edit-bands-".length), { skipHash: true });
+  } else if (hash.indexOf("#edit-musicians-") == 0) {
+    editEntity("musicians", hash.slice("#edit-musicians-".length), { skipHash: true });
+  } else if (hash.indexOf("#edit-staff-") == 0) {
+    editEntity("staff", hash.slice("#edit-staff-".length), { skipHash: true });
+  } else if (hash.indexOf("#edit-roles-") == 0) {
+    editEntity("roles", hash.slice("#edit-roles-".length), { skipHash: true });
+  } else if (hash.indexOf("#edit-instruments-") == 0) {
+    editEntity("instruments", hash.slice("#edit-instruments-".length), { skipHash: true });
+  } else if (hash.indexOf("#musicians-") == 0) {
+    loadEntity("musicians", hash.slice("#musicians-".length), { skipHash: true });
+  } else if (hash.indexOf("#locations-") == 0) {
+    loadEntity("locations", hash.slice("#locations-".length), { skipHash: true });
+  } else if (hash.indexOf("#bands-") == 0) {
+    loadEntity("bands", hash.slice("#bands-".length), { skipHash: true });
+  } else if (hash.indexOf("#staff-") == 0) {
+    loadEntity("staff", hash.slice("#staff-".length), { skipHash: true });
+  } else {
+    loadRecentJams({ skipHash: true });
+  }
+}
 
 // HOWL FUNCTIONS
 function playImmediately(setTitle, path) {
@@ -224,10 +271,11 @@ function grabPlaylistThen(playlistCb) {
   })
 }
 
-function showPlaylist() {
+function showPlaylist(options) {
+  var opts = options || {};
 	$('.nav-link.active').removeClass('active');
 	$("#main").html("Loading...")
-  location.hash = "playlist";
+  if (!opts.skipHash) setHashQuietly("#playlist");
 	$.get("/views/playlist", function(view) {
     $('#main').html(view);
     $(window).scrollTop(0);
@@ -310,10 +358,11 @@ function bootstrapTableLoaded() {
 }
 
 
-function loadManage() {
+function loadManage(options) {
+  var opts = options || {};
   $('.nav-link.active').removeClass('active');
   $('#navbarSupportedContent').removeClass('show');
-  location.hash = "manage";
+  if (!opts.skipHash) setHashQuietly("#manage");
 
   $.get('/views/manage', function(view) {
     $('#main').html(view);
@@ -367,11 +416,12 @@ function newButtonClicked(e) {
   })
 }
 
-function loadBrowse() {
+function loadBrowse(options) {
+  var opts = options || {};
 	$('.nav-link.active').removeClass('active');
 	$('#browseButton').addClass('active');
   $('#navbarSupportedContent').removeClass('show');
-  location.hash = "browse";
+  if (!opts.skipHash) setHashQuietly("#browse");
 
 	$.get('/views/browse', function(view) {
 		$('#main').html(view);
@@ -427,7 +477,7 @@ function loadBrowse() {
 
 function locationFormatter(value, row) {
 	if (row.location) {
-		return `<a href="javascript:loadEntity('locations', ${row.location.id})">${value}</a>`;
+    return `<a href="#locations-${row.location.id}">${value}</a>`;
 	} else {
 		return '-'
 	}
@@ -435,14 +485,14 @@ function locationFormatter(value, row) {
 
 function bandFormatter(value, row) {
 	if (row.band) {
-		return `<a href="javascript:loadEntity('bands', ${row.band.id})">${value}</a>`;
+    return `<a href="#bands-${row.band.id}">${value}</a>`;
 	} else {
 		return '-';
 	}
 }
 
 function titleFormatter(value, row) {
-	return `<a href="javascript:loadJam(${row.id})">${value}</a>`;
+  return `<a href="#jams-${row.id}">${value}</a>`;
 }
 
 function dateFormatter(value) {
@@ -452,12 +502,17 @@ function dateFormatter(value) {
 }
 
 function entityNameFormatter(value, row) {
-	return `<a href="javascript:loadEntity('${row.type}', ${row.id})">${value}</a>`;
+  if (row.type === "roles" || row.type === "instruments") {
+    return `${value}`;
+  } else {
+    return `<a href="#${row.type}-${row.id}">${value}</a>`;
+  }
 }
 
 function entityActionFormatter(value, row) {
-  return  `<a href="javascript:editEntity('${row.type}', ${row.id});"><i class="bi bi-pencil-square me-1"></i></a>` +
+    return  `<a href="#edit-${row.type}-${row.id}"><i class="bi bi-pencil-square me-1"></i></a>` +
           `<a href="javascript:deleteEntity('${row.type}', ${row.id});"><i class="bi bi-trash"></i></a>`;
+
 }
 
 function attributesFormatter(value, row) {
@@ -469,7 +524,7 @@ function attributesFormatter(value, row) {
     toRet += '<i class="bi bi-image me-1"></i>';
   }
   if (row.hasVids) {
-    toRet += '<i class="bi bi-camera- me-1"></i>';
+    toRet += '<i class="bi bi-camera me-1"></i>';
   }
   if (row.private) {
     toRet += '<i class="bi bi-key me-1"></i>';
@@ -479,8 +534,8 @@ function attributesFormatter(value, row) {
 
 function adminJamActionFormatter(value) {
   return `<a href="javascript:deleteJam(${value});"><i class="bi bi-trash me-1"></i></a>` +
-  `<a href="javascript:editJam(${value});"><i class="bi bi-pencil-square me-1"></i></a>` +
-  `<a href="javascript:loadJam(${value});"><i class="bi bi-binoculars me-1"></i></a>`;
+  `<a href="#edit-jam-${value}"><i class="bi bi-pencil-square me-1"></i></a>` +
+  `<a href="#jams-${value}"><i class="bi bi-binoculars me-1"></i></a>`;
 }
 
 function showAdmin()
@@ -488,7 +543,6 @@ function showAdmin()
 	$.get('/views/admin/dropdown', function(view) {
     $('#adminItem').html(view);
     $('#adminItem').addClass('dropdown');
-    $('#manageButton').click(loadManage);
 		$("#logoutButton").click(logout);
 		$('#newButton').click(createNew);
 	})
@@ -562,14 +616,13 @@ function showLoginModal() {
 	})
 }
 
-function editEntity(type, id) {
+function editEntity(type, id, options) {
+  var opts = options || {};
+  if (!opts.skipHash) setHashQuietly(`#edit-${type}-${id}`);
   $.get(`/views/admin/entity/${type}/${id}`, function(view) {
     $('#main').html(view);
     $('#deleteEntityButton').click(function(event) {
       deleteEntity(type, id);
-    })
-    $('#viewEntityButton').click(function(event) {
-      loadEntity(type, id);
     })
     $('#entityName').change(function(event) {
       updateEntity(type, id);
@@ -668,14 +721,12 @@ function actuallyDeleteEntity(type, id) {
 	})
 }
 
-function loadEntity(type, id) {
+function loadEntity(type, id, options) {
+  var opts = options || {};
 	$('.nav-link.active').removeClass('active');
-  location.hash = `${type}-${id}`;
+  if (!opts.skipHash) setHashQuietly(`#${type}-${id}`);
 	$.get(`/views/entity/${type}/${id}`, function(view) {
 		$('#main').html(view);
-    $('#editEntityButton').click(function(event) {
-      editEntity(type, id);
-    })
     $('#deleteEntityButton').click(function(event) {
       deleteEntity(type, id);
     })
@@ -753,12 +804,13 @@ function binkAlert(title, alert) {
   $('#binkAlertModal').modal('show');
 }
 
-function loadRecentJams() {
+function loadRecentJams(options) {
+  var opts = options || {};
 	$('.nav-link.active').removeClass('active');
 	$('#recentButton').addClass('active');
   $('#navbarSupportedContent').removeClass('show');
 	$("#main").html("Loading...")
-  location.hash = "recent";
+  if (!opts.skipHash) setHashQuietly("#recent");
 	$.get("/views/recent", recentCallback)
 }
 
@@ -766,12 +818,6 @@ function recentCallback(view) {
   $('#main').html(view);
   $(window).scrollTop(0);
   $('#navbarSupportedContent').removeClass('show');
-  $('.editJamButton').click(function() {
-    editJam($(this).data('id'));
-  })
-  $('.viewJamButton').click(function() {
-    loadJam($(this).data('id'));
-  })
   $('.viewJamTitle').click(function() {
     loadJam($(this).data('id'));
   })
@@ -780,24 +826,19 @@ function recentCallback(view) {
   })
 }
 
-function loadHistoricJams() {
+function loadHistoricJams(options) {
+  var opts = options || {};
 	$('.nav-link.active').removeClass('active');
   $('#navbarSupportedContent').removeClass('show');
 	$('#historyButton').addClass('active');
 	$("#main").html("Loading...")
-  location.hash = "history";
+  if (!opts.skipHash) setHashQuietly("#history");
 	$.get("/views/history", historyCallback);
 }
 
 function historyCallback(view) {
   $('#main').html(view);
   $(window).scrollTop(0);
-  $('.editJamButton').click(function() {
-    editJam($(this).data('id'));
-  })
-  $('.viewJamButton').click(function() {
-    loadJam($(this).data('id'));
-  })
   $('.viewJamTitle').click(function() {
     loadJam($(this).data('id'));
   })
@@ -826,11 +867,12 @@ function itemMapScriptsLoaded() {
         );
 }
 
-function loadMap() {
+function loadMap(options) {
+  var opts = options || {};
   $('#navbarSupportedContent').removeClass('show');
   $('.nav-link.active').removeClass('active');
   $('#mapButton').addClass('active');
-  location.hash = "map";
+  if (!opts.skipHash) setHashQuietly("#map");
   $("#main").html("Loading...")
   loadScripts(['googleMaps', 'markerClusterer'], overviewMapScriptsLoaded, function() {
 		$('#main').html('<div class="position-absolute w-100 h-100" id="map-canvas"></div>');
@@ -877,16 +919,14 @@ function downloadJamZip(jamid) {
   window.location.href = `/api/jam/${jamid}/zip`;
 }
 
-function loadJam(id) {
-	location.hash = "jams-" + id;
+function loadJam(id, options) {
+  var opts = options || {};
+  if (!opts.skipHash) setHashQuietly(`#jams-${id}`);
 	$('.nav-link.active').removeClass('active');
 	$.get(`/views/jam/${id}`, function(view) {
 		$('#main').html(view);
     $('#deleteJamButton').click(function() {
       deleteJam(id);
-    });
-    $('#editJamButton').click(function() {
-      editJam(id);
     });
     $('#downloadJamZipButton').click(function() {
       downloadJamZip($(this).data('id'));
@@ -1501,8 +1541,9 @@ function updateJam() {
   });
 }
 
-function editJam(id) {
-	location.hash = "edit-" + id;
+function editJam(id, options) {
+  var opts = options || {};
+	if (!opts.skipHash) setHashQuietly(`#edit-jam-${id}`);
 	$('.nav-link.active').removeClass('active');
     loadScripts(['tomSelect', 'dropzone', 'tempusDominus'],
       editJamScriptsLoaded, function() {
@@ -1541,9 +1582,6 @@ function editJam(id) {
         reloadDropZone(id);
         $('#deleteJamButton').click(function() {
           deleteJam(id);
-        });
-        $('#viewJamButton').click(function() {
-          loadJam(id);
         });
         $('#isJamPrivate').click(updateJam);
         $('#jamtitle').change(function (e) {
@@ -1748,7 +1786,7 @@ function trackActionsFormatter(value, row) {
     href: row.path
   })
   var downloadButton = $('<i>', {
-    class: 'bi bi-dowload me-1'
+    class: 'bi bi-download me-1'
   });
   downloader.append(downloadButton);
 

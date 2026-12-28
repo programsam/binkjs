@@ -2,7 +2,7 @@ if (jam.musicians && jam.musicians.length > 0)
   .list-group
     for musician in jam.musicians
       li.list-group-item
-        a(href=`javascript:loadEntity('musicians', ${musician.id});`) #{musician.name}
+        a(href=`#musician-${musician.id}`) #{musician.name}
         |&nbsp;-&nbsp;
         each instrument, index in musician.instruments
           | #{instrument.name}&nbsp;

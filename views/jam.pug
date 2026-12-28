@@ -13,21 +13,21 @@ else
             p.float-end
               i.bi.bi-key.ms-2
           if (admin)
-            a(href='javascript:')#editJamButton.float-end.ms-2
+            a(href=`#edit-jam-${jam.id}`)#editJamButton.float-end.ms-2
               i.bi.bi-pencil-square
             a(href='javascript:')#deleteJamButton.float-end
               i.bi.bi-trash
   .card-body
     h6.card-subtitle.mb-2.text-muted
       if (jam.band && jam.location)
-        a(href=`javascript:loadEntity('bands', ${jam.band.id});`) #{jam.band.name} 
+        a(href=`#bands-${jam.band.id}`) #{jam.band.name} 
         | &nbsp;at&nbsp;
-        a(href=`javascript:loadEntity('locations', ${jam.location.id});`) #{jam.location.name}        
+        a(href=`#locations-${jam.location.id}`) #{jam.location.name}        
       else if jam.band
-        a(href=`javascript:loadEntity('bands', ${jam.band.id});`) #{jam.band.name}
+        a(href=`#bands-${jam.band.id}`) #{jam.band.name}
       else if jam.location
         | At&nbsp;
-        a(href=`javascript:loadEntity('locations', ${jam.location.id});`) #{jam.location.name}
+        a(href=`#locations-${jam.location.id}`) #{jam.location.name}
     if (jam.notes)
       .card-text
         | #{jam.notes}
@@ -43,7 +43,7 @@ else
         .list-group
           for musician in jam.musicians
             .list-group-item
-              a(href=`javascript:loadEntity('musicians', ${musician.id});`) #{musician.name}
+              a(href=`#musicians-${musician.id}`) #{musician.name}
               |&nbsp;-&nbsp;
               each instrument, index in musician.instruments
                 if (index === (musician.instruments.length - 1))
@@ -57,7 +57,7 @@ else
         .list-group
           for staff in jam.staff
             li.list-group-item
-              a(href=`javascript:loadEntity('staff', ${staff.id});`) #{staff.name}
+              a(href=`#staff-${staff.id}`) #{staff.name}
               |&nbsp;-&nbsp;
               each role, index in staff.roles
                 if (index === (staff.roles.length - 1))

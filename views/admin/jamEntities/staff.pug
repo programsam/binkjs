@@ -2,7 +2,7 @@ if (jam.staff && jam.staff.length > 0)
   .list-group
     for staff in jam.staff
       li.list-group-item
-        a(href=`javascript:loadEntity('staff', ${staff.id});`) #{staff.name}
+        a(href=`#staff-${staff.id}`) #{staff.name}
         |&nbsp;-&nbsp;
         each role, index in staff.roles
           | #{role.name}&nbsp;

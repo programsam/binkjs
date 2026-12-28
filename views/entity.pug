@@ -6,7 +6,7 @@
         h4 #{displayType}: #{name}
       if (admin)
         .col-2
-          a(href='javascript:')#editEntityButton.float-end.ms-2
+          a(href=`#edit-${type}-${id}`)#editEntityButton.float-end.ms-2
             i.bi.bi-pencil-square
           a(href='javascript:')#deleteEntityButton.float-end
             i.bi.bi-trash
